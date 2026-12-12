@@ -68,6 +68,8 @@ def romaja(s: str) -> str:
 DONG_BAD_WORDS = ("상가", "빌딩", "아파트", "오피스텔", "시설", "타워", "프라자", "주상복합",
                   "몰", "호텔", "병원", "의원", "약국", "마트", "학교", "공원")
 DONG_MIN_ITEMS = 3          # 이 수 이상 수록된 동·읍·면만 페이지를 만든다
+# 2026-12-12: 재구축 뒤 수록이 1건으로 줄어 사이트맵에서 빠진 동. 이미 색인·외부 링크가 있는 URL이라 항상 만든다.
+DONG_ALWAYS = ("남수동", "남창동")
 
 _RE_CITY = re.compile(r"^[가-힣]{2,8}(시|군|구)$")
 _RE_GA = re.compile(r"^([가-힣]{1,12}동)(\d+)가$")
@@ -442,7 +444,7 @@ class Site:
         # 수록이 너무 적은 곳은 페이지를 만들지 않는다
         dongs = OrderedDict(
             (n, d) for n, d in raw.items()
-            if len(d["places"]) + len(d["parks"]) + len(d["trips"]) >= DONG_MIN_ITEMS
+            if len(d["places"]) + len(d["parks"]) + len(d["trips"]) >= DONG_MIN_ITEMS or n in DONG_ALWAYS
         )
         # 할인 매장 배정 — 지점 이름·주소에 동·읍·면 이름이 분면하게 나오는 경우만
         stems = {}
