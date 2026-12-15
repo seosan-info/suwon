@@ -205,10 +205,21 @@ def _load_split_data(repo: Path) -> dict:
     if not d.is_dir():
         raise ValueError("index.html 에 const DATA 가 없고 data/ 폴더도 없습니다")
     data: dict = {}
-    for f in sorted(d.glob("*.json")):
+
+    def _ord(p):
+        """places.json → places-2.json → places-3.json 순서(2026-12-16 2MB 분할 샤드)."""
+        m = re.match(r"(.*?)(?:-(\d+))?$", p.stem)
+        return (m.group(1), int(m.group(2) or 0))
+
+    for f in sorted(d.glob("*.json"), key=_ord):
         part = json.loads(f.read_text(encoding="utf-8"))
         if isinstance(part, dict):
-            data.update(part)
+            for k, v in part.items():
+                # 같은 이름의 목록 샤드는 덮어쓰지 않고 이어 붙인다
+                if isinstance(v, list) and isinstance(data.get(k), list):
+                    data[k] = data[k] + v
+                else:
+                    data[k] = v
     if not data:
         raise ValueError("data/*.json 이 비어 있습니다")
     return data
