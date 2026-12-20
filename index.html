@@ -2761,7 +2761,12 @@ const ROUTE_SET = new Set(ROUTE_NOS);
 /* 노선번호 원문 유지 — 30-1·7-1A 같은 번호를 301·71로 뭉개지 않는다(예약 꼬리표만 뗀다) */
 const routeKey = no => String(no || '').replace(/[(（]?\s*예약\s*[)）]?/g, '').replace(/[\s*]/g, '');
 /* 네이버지도 버스: 수원 시내버스 실시간 위치(노선별 도착·차량 위치) */
-const naverBusUrl = no => 'https://map.naver.com/p/search/' + encodeURIComponent('수원 ' + no + ' 번 버스');
+const naverBusUrl = no => {
+  const q = encodeURIComponent('수원 ' + no + '번 버스');
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    ? 'https://m.map.naver.com/bus/search?query=' + q
+    : 'https://map.naver.com/p/search/' + q;
+};
 function liveBtn(no, cls){
   const k = routeKey(no);
   if (!k) return '';
